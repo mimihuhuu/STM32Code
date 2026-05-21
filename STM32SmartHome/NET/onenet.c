@@ -1,74 +1,74 @@
 #include "cJSON.h"
 #include "delay.h"	
-//ÍøÂçÉè±¸
+//ç½‘ç»œè®¾å¤‡
 #include "esp8266.h"
 
-//Ğ­ÒéÎÄ¼ş
+//åè®®æ–‡ä»¶
 #include "onenet.h"
 #include "mqttkit.h"
 
-//Ó²¼şÇı¶¯
+//ç¡¬ä»¶é©±åŠ¨
 #include "usart3.h"
 #include "usart.h"
 
-//C¿â
+//Cåº“
 #include <string.h>
 #include <stdio.h>
 
 #define PROID		"510OsdbT32"
 
-#define AUTH_INFO	"version=2018-10-31&res=products%2F510OsdbT32%2Fdevices%2FSmartHome&et=1900788839&method=md5&sign=zwySjMbIhMJE2lkoQGZEjg%3D%3D"
+#define AUTH_INFO	"enter your OneNet_Token"
 
 #define DEVID		"SmartHome"
 
 extern u8 LED_flag, Fan_flag, Humi_flag,mode_flag,motor_flag;
 extern unsigned char *dataPtr;
 //==========================================================
-//	º¯ÊıÃû³Æ£º	OneNet_DevLink
+//	å‡½æ•°åç§°ï¼š	OneNet_DevLink
 //
-//	º¯Êı¹¦ÄÜ£º	Óëonenet´´½¨Á¬½Ó
+//	å‡½æ•°åŠŸèƒ½ï¼š	ä¸onenetåˆ›å»ºè¿æ¥
 //
-//	Èë¿Ú²ÎÊı£º	ÎŞ	
+//	å…¥å£å‚æ•°ï¼š	æ— 	
 //
-//	·µ»Ø²ÎÊı£º	1-³É¹¦	0-Ê§°Ü
+//	è¿”å›å‚æ•°ï¼š	1-æˆåŠŸ	0-å¤±è´¥
 //
-//	ËµÃ÷£º		ÓëonenetÆ½Ì¨½¨Á¢Á¬½Ó
+//	è¯´æ˜ï¼š		ä¸onenetå¹³å°å»ºç«‹è¿æ¥
 //==========================================================
 
 
 _Bool OneNet_DevLink(void)
 {
 	
-	MQTT_PACKET_STRUCTURE mqttPacket = {NULL, 0, 0, 0};					//Ğ­Òé°ü
+	MQTT_PACKET_STRUCTURE mqttPacket = {NULL, 0, 0, 0};					//åè®®åŒ…
 	
 	_Bool status = 1;
 	
-	if(MQTT_PacketConnect(PROID, AUTH_INFO, DEVID, 256, 1, MQTT_QOS_LEVEL0, NULL, NULL, 0, &mqttPacket) == 0)  //ĞŞ¸Äclean_session=1
+	if(MQTT_PacketConnect(PROID, AUTH_INFO, DEVID, 256, 1, MQTT_QOS_LEVEL0, NULL, NULL, 0, &mqttPacket) == 0)  //ä¿®æ”¹clean_session=1
 	{
 		
-		ESP8266_SendData(mqttPacket._data, mqttPacket._len);	//ÉÏ´«Æ½Ì¨
+		ESP8266_SendData(mqttPacket._data, mqttPacket._len);	//ä¸Šä¼ å¹³å°
 		
-		dataPtr = ESP8266_GetIPD(250);	//µÈ´ıÆ½Ì¨ÏìÓ¦
+		dataPtr = ESP8266_GetIPD(250);	//ç­‰å¾…å¹³å°å“åº”
 		if(dataPtr != NULL)
 		{
 			if(MQTT_UnPacketRecv(dataPtr) == MQTT_PKT_CONNACK)
 			{
 				switch(MQTT_UnPacketConnectAck(dataPtr))
 				{
-					case 0:UsartPrintf("Tips:	Á¬½Ó³É¹¦\r\n");status = 0;break;
+					case 0:UsartPrintf("Tips:	è¿æ¥æˆåŠŸ\r\n");status = 0;break;
 					
-					case 1:UsartPrintf("WARN:	Á¬½ÓÊ§°Ü£ºĞ­Òé´íÎó\r\n");break;
-					case 2:UsartPrintf("WARN:	Á¬½ÓÊ§°Ü£º·Ç·¨µÄclientid\r\n");break;
-					case 3:UsartPrintf("WARN:	Á¬½ÓÊ§°Ü£º·şÎñÆ÷Ê§°Ü\r\n");break;
-					case 4:UsartPrintf("WARN:	Á¬½ÓÊ§°Ü£ºÓÃ»§Ãû»òÃÜÂë´íÎó\r\n");break;
-					case 5:UsartPrintf("WARN:	Á¬½ÓÊ§°Ü£º·Ç·¨Á´½Ó(±ÈÈçtoken·Ç·¨)\r\n");break;
+					case 1:UsartPrintf("WARN:	è¿æ¥å¤±è´¥ï¼šåè®®é”™è¯¯\r\n");break;
+					case 2:UsartPrintf("WARN:	è¿æ¥å¤±è´¥ï¼šéæ³•çš„clientid\r\n");break;
+					case 3:UsartPrintf("WARN:	è¿æ¥å¤±è´¥ï¼šæœåŠ¡å™¨å¤±è´¥\r\n");break;
+					case 4:UsartPrintf("WARN:	è¿æ¥å¤±è´¥ï¼šç”¨æˆ·åæˆ–å¯†ç é”™è¯¯\r\n");break;
+					case 5:UsartPrintf("WARN:	è¿æ¥å¤±è´¥ï¼šéæ³•é“¾æ¥(æ¯”å¦‚tokenéæ³•)\r\n");break;
 					
-					default:UsartPrintf("ERR:	Á¬½ÓÊ§°Ü£ºÎ´Öª´íÎó\r\n");break;
+					default:UsartPrintf("ERR:	è¿æ¥å¤±è´¥ï¼šæœªçŸ¥é”™è¯¯\r\n");break;
 				}
 			}
 		}
 		
-		MQTT_DeleteBuffer(&mqttPacket);		//É¾°ü
+		MQTT_DeleteBuffer(&mqttPacket);		//åˆ åŒ…
 	}
 	else
 		UsartPrintf("OneNet_DevLink  Over\r\n");
@@ -80,9 +80,9 @@ _Bool OneNet_DevLink(void)
 
 /**************************************************************
  *  MqttOnenet_Savedata
- *  Éú³É OneNet ÎïÄ£ĞÍ¸ñÊ½ JSON
-    ·ÃÎÊONENETĞèÒªÌá½»JSONÊı¾İ£¬¾Í»ñÈ¡µ½µÄÎÂÊª¶È×ª»»ÎªJSONÊı¾İĞÎÊ½                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
- *  ·µ»Ø: Êµ¼Ê JSON ³¤¶È£¨×Ö½Ú£©£¬³ö´í·µ»Ø 0
+ *  ç”Ÿæˆ OneNet ç‰©æ¨¡å‹æ ¼å¼ JSON
+    è®¿é—®ONENETéœ€è¦æäº¤JSONæ•°æ®ï¼Œå°±è·å–åˆ°çš„æ¸©æ¹¿åº¦è½¬æ¢ä¸ºJSONæ•°æ®å½¢å¼                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+ *  è¿”å›: å®é™… JSON é•¿åº¦ï¼ˆå­—èŠ‚ï¼‰ï¼Œå‡ºé”™è¿”å› 0
  **************************************************************/
 uint16_t MqttOnenet_Savedata(char *t_payload,SensorModules *data,SensorThresholdValue *th,SystemState *sys)
 {
@@ -148,55 +148,55 @@ uint16_t MqttOnenet_Savedata(char *t_payload,SensorModules *data,SensorThreshold
 
 
 //==========================================================
-//	º¯ÊıÃû³Æ£º	OneNet_SendData
+//	å‡½æ•°åç§°ï¼š	OneNet_SendData
 //
-//	º¯Êı¹¦ÄÜ£º	ÉÏ´«Êı¾İµ½Æ½Ì¨
+//	å‡½æ•°åŠŸèƒ½ï¼š	ä¸Šä¼ æ•°æ®åˆ°å¹³å°
 //
-//	Èë¿Ú²ÎÊı£º	type£º·¢ËÍÊı¾İµÄ¸ñÊ½
+//	å…¥å£å‚æ•°ï¼š	typeï¼šå‘é€æ•°æ®çš„æ ¼å¼
 //
-//	·µ»Ø²ÎÊı£º	ÎŞ
+//	è¿”å›å‚æ•°ï¼š	æ— 
 //
-//	ËµÃ÷£º		
+//	è¯´æ˜ï¼š		
 //==========================================================
 	void OneNet_SendData(char *buf, uint16_t body_len)
 {
 	
-	MQTT_PACKET_STRUCTURE mqttPacket = {NULL, 0, 0, 0};		//Ğ­Òé°ü
+	MQTT_PACKET_STRUCTURE mqttPacket = {NULL, 0, 0, 0};		//åè®®åŒ…
 	short i = 0;
 	
 	if(body_len)
 	{
 		
-		if(MQTT_PacketSaveData(DEVID, body_len, "$dp", 5, &mqttPacket) == 0)//·â°ü
+		if(MQTT_PacketSaveData(DEVID, body_len, "$dp", 5, &mqttPacket) == 0)//å°åŒ…
 		{
 			
 			for(; i < body_len; i++){
 				mqttPacket._data[mqttPacket._len++] = buf[i];
 			}			
 			
-			ESP8266_SendData(mqttPacket._data, mqttPacket._len);        	//ÉÏ´«Êı¾İµ½Æ½Ì¨
+			ESP8266_SendData(mqttPacket._data, mqttPacket._len);        	//ä¸Šä¼ æ•°æ®åˆ°å¹³å°
 			
-			MQTT_DeleteBuffer(&mqttPacket);									//É¾°ü
+			MQTT_DeleteBuffer(&mqttPacket);									//åˆ åŒ…
 		}
 	}
 	
 }
 
 //==========================================================
-//	º¯ÊıÃû³Æ£º	OneNET_Subscribe
+//	å‡½æ•°åç§°ï¼š	OneNET_Subscribe
 //
-//	º¯Êı¹¦ÄÜ£º	¶©ÔÄ
+//	å‡½æ•°åŠŸèƒ½ï¼š	è®¢é˜…
 //
-//	Èë¿Ú²ÎÊı£º	ÎŞ
+//	å…¥å£å‚æ•°ï¼š	æ— 
 //
-//	·µ»Ø²ÎÊı£º	ÎŞ
+//	è¿”å›å‚æ•°ï¼š	æ— 
 //
-//	ËµÃ÷£º		
+//	è¯´æ˜ï¼š		
 //==========================================================
 void OneNET_Subscribe(void)
 {
 	
-	MQTT_PACKET_STRUCTURE mqtt_packet = {NULL, 0, 0, 0};						//Ğ­Òé°ü
+	MQTT_PACKET_STRUCTURE mqtt_packet = {NULL, 0, 0, 0};						//åè®®åŒ…
 	
 	char topic_buf[56];
 	const char *topic = topic_buf;
@@ -207,23 +207,23 @@ void OneNET_Subscribe(void)
 	
 	if(MQTT_PacketSubscribe(MQTT_SUBSCRIBE_ID, MQTT_QOS_LEVEL0, &topic, 1, &mqtt_packet) == 0)
 	{
-		ESP8266_SendData(mqtt_packet._data, mqtt_packet._len);					//ÏòÆ½Ì¨·¢ËÍ¶©ÔÄÇëÇó
+		ESP8266_SendData(mqtt_packet._data, mqtt_packet._len);					//å‘å¹³å°å‘é€è®¢é˜…è¯·æ±‚
 		
-		MQTT_DeleteBuffer(&mqtt_packet);										//É¾°ü
+		MQTT_DeleteBuffer(&mqtt_packet);										//åˆ åŒ…
 	}
 
 }
 
 //==========================================================
-//	º¯ÊıÃû³Æ£º	OneNet_RevPro
+//	å‡½æ•°åç§°ï¼š	OneNet_RevPro
 //
-//	º¯Êı¹¦ÄÜ£º	Æ½Ì¨·µ»ØÊı¾İ¼ì²â
+//	å‡½æ•°åŠŸèƒ½ï¼š	å¹³å°è¿”å›æ•°æ®æ£€æµ‹
 //
-//	Èë¿Ú²ÎÊı£º	dataPtr£ºÆ½Ì¨·µ»ØµÄÊı¾İ
+//	å…¥å£å‚æ•°ï¼š	dataPtrï¼šå¹³å°è¿”å›çš„æ•°æ®
 //
-//	·µ»Ø²ÎÊı£º	ÎŞ
+//	è¿”å›å‚æ•°ï¼š	æ— 
 //
-//	ËµÃ÷£º		
+//	è¯´æ˜ï¼š		
 //==========================================================
 #include "led.h"
 #include "Buzzer.h"
@@ -254,7 +254,7 @@ void OneNet_RevPro(unsigned char *cmd)
 	type = MQTT_UnPacketRecv(cmd);
 	switch(type)
 	{
-		case MQTT_PKT_PUBLISH:																//½ÓÊÕµÄPublishÏûÏ¢
+		case MQTT_PKT_PUBLISH:																//æ¥æ”¶çš„Publishæ¶ˆæ¯
 		
 				result = MQTT_UnPacketPublish(cmd, &cmdid_topic, &topic_len, &req_payload, &req_len, &qos, &pkt_id);
 				if(result == 0)
@@ -386,14 +386,14 @@ void OneNet_RevPro(unsigned char *cmd)
 			
 			break;
 			
-		case MQTT_PKT_PUBACK:															//·¢ËÍPublishÏûÏ¢£¬Æ½Ì¨»Ø¸´µÄAck
+		case MQTT_PKT_PUBACK:															//å‘é€Publishæ¶ˆæ¯ï¼Œå¹³å°å›å¤çš„Ack
 		
 			if(MQTT_UnPacketPublishAck(cmd) == 0)
 				UsartPrintf(  "Tips:MQTT Publish Send OK\r\n");
 			
 		break;
 		
-		case MQTT_PKT_SUBACK:																//·¢ËÍSubscribeÏûÏ¢µÄAck
+		case MQTT_PKT_SUBACK:																//å‘é€Subscribeæ¶ˆæ¯çš„Ack
 		
 			if(MQTT_UnPacketSubscribe(cmd) == 0)
 				UsartPrintf("Tips:MQTT Subscribe OK\r\n");
@@ -407,7 +407,7 @@ void OneNet_RevPro(unsigned char *cmd)
 		break;
 	}
 	
-	ESP8266_Clear();									//Çå¿Õ»º´æ
+	ESP8266_Clear();									//æ¸…ç©ºç¼“å­˜
 	
 	if(result == -1)
 		return;
